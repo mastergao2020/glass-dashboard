@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玻璃行业利润分析</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #f5f6f8;
+  color: #1a1a2e;
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: -0.5px;
+}
+.subtitle {
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+}
+.badges {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #666;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 20px;
+  padding: 5px 14px;
+}
+.badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 768px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+.kpi-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  border: 1px solid #eee;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: box-shadow 0.2s;
+}
+.kpi-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+
+.kpi-label {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.kpi-value {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+.kpi-meta {
+  font-size: 12px;
+  color: #999;
+}
+
+.kpi-card.coal .kpi-value { color: #e07b30; }
+.kpi-card.petcoke .kpi-value { color: #3b82f6; }
+.kpi-card.ng .kpi-value { color: #16a34a; }
+
+.kpi-change { font-weight: 600; }
+.kpi-change.up { color: #dc2626; }
+.kpi-change.down { color: #16a34a; }
+
+/* Chart Cards */
+.chart-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  border: 1px solid #eee;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  margin-bottom: 20px;
+}
+.chart-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-card h3 .icon { font-size: 18px; }
+.chart-container { position: relative; width: 100%; }
+.chart-container.large { height: 420px; }
+.chart-container.medium { height: 340px; }
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  background: #f0f1f3;
+  border-radius: 8px;
+  padding: 3px;
+}
+.tab-btn {
+  border: none;
+  background: none;
+  color: #888;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.tab-btn.active {
+  background: #fff;
+  color: #222;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.tab-btn:hover:not(.active) { color: #555; }
+
+/* Table Card */
+.table-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  border: 1px solid #eee;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+.table-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  padding: 10px 14px;
+  color: #888;
+  font-weight: 500;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f5f5f5;
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+
+.val-positive { color: #dc2626; font-weight: 600; }
+.val-negative { color: #16a34a; font-weight: 600; }
+.val-neutral { color: #999; }
+
+.cost-table td:last-child, .cost-table th:last-child { text-align: right; }
+
+/* Section Title */
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #444;
+  margin: 8px 0 12px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #bbb;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
+/* Two-column grid */
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+.month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.month-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #666;
+}
+.month-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>玻璃行业利润分析</h1>
+      <div class="subtitle">浮法玻璃三种燃料工艺理论利润追踪 · 数据来源：隆众资讯</div>
+    </div>
+    <div class="badges">
+      <span class="badge"><span class="dot"></span> 周度更新</span>
+      <span class="badge">2019.10 — 2026.06</span>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card coal">
+      <div class="kpi-label">煤炭燃料工艺 · 理论利润</div>
+      <div class="kpi-value" id="kpi-coal">--</div>
+      <div class="kpi-meta">元/吨 · <span id="kpi-coal-change"></span></div>
+    </div>
+    <div class="kpi-card petcoke">
+      <div class="kpi-label">石油焦燃料工艺 · 理论利润</div>
+      <div class="kpi-value" id="kpi-petcoke">--</div>
+      <div class="kpi-meta">元/吨 · <span id="kpi-petcoke-change"></span></div>
+    </div>
+    <div class="kpi-card ng">
+      <div class="kpi-label">天然气燃料工艺 · 理论利润</div>
+      <div class="kpi-value" id="kpi-ng">--</div>
+      <div class="kpi-meta">元/吨 · <span id="kpi-ng-change"></span></div>
+    </div>
+  </div>
+
+  <!-- Main Profit Chart -->
+  <div class="chart-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <h3><span class="icon">📈</span> 三种工艺理论利润走势（周度）</h3>
+      <div class="tab-bar" id="time-tabs">
+        <button class="tab-btn active" data-range="all">全部历史</button>
+        <button class="tab-btn" data-range="5y">近5年</button>
+        <button class="tab-btn" data-range="3y">近3年</button>
+        <button class="tab-btn" data-range="1y">近1年</button>
+        <button class="tab-btn" data-range="6m">近6月</button>
+      </div>
+    </div>
+    <div class="chart-container large">
+      <canvas id="profitChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Monthly Comparison -->
+  <div class="chart-card">
+    <h3><span class="icon">📊</span> 月度均值对比（石油焦工艺 · 2021-2025各年）</h3>
+    <div class="chart-container medium">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Latest Data Table -->
+  <div class="table-card">
+    <h3>📋 5-6月周度利润明细</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>日期</th>
+          <th>煤炭工艺 (元/吨)</th>
+          <th>石油焦工艺 (元/吨)</th>
+          <th>天然气工艺 (元/吨)</th>
+          <th>煤-焦价差</th>
+        </tr>
+      </thead>
+      <tbody id="latest-table"></tbody>
+    </table>
+  </div>
+
+  <!-- Cost Structure -->
+  <div class="table-card cost-table">
+    <h3>🧾 浮法玻璃成本结构参考（单吨）</h3>
+    <table>
+      <thead>
+        <tr><th>项目</th><th>单耗</th><th>单价(元)</th><th style="text-align:right">金额(元/吨)</th></tr>
+      </thead>
+      <tbody id="cost-table"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    利润数据：隆众资讯 (oilchem.net) 模型测算 · 原材料价格：Wind EDB / SHPGX（2026-06-25）<br>
+    重碱 1,086元/吨（隆众沙河主流价）、LNG 6,192元/吨（SHPGX出厂指数）为实时报价；白云山/元明粉/碎玻璃/石灰石为行业估算<br>
+    Wind EDB 未接入隆众"三种燃料工艺理论利润"指标，利润数据来源于 Excel 历史序列 · 不构成投资建议
+  </div>
+</div>
+
+<script>
+// ===== EMBEDDED DATA =====
+const PROFIT_DATA = {"weekly":[{"date":"2019-10-18","coal":318.0,"petcoke":325.0,"ng":75.0},{"date":"2019-10-25","coal":358.0,"petcoke":340.0,"ng":85.0},{"date":"2019-11-01","coal":386.0,"petcoke":385.0,"ng":95.0},{"date":"2019-11-08","coal":401.0,"petcoke":439.0,"ng":118.0},{"date":"2019-11-15","coal":385.0,"petcoke":523.0,"ng":138.0},{"date":"2019-11-22","coal":375.0,"petcoke":567.0,"ng":149.0},{"date":"2019-11-29","coal":375.0,"petcoke":571.0,"ng":153.0},{"date":"2019-12-06","coal":397.0,"petcoke":601.0,"ng":171.0},{"date":"2019-12-13","coal":402.0,"petcoke":593.0,"ng":171.0},{"date":"2019-12-20","coal":413.0,"petcoke":596.0,"ng":171.0},{"date":"2019-12-27","coal":409.0,"petcoke":585.0,"ng":171.0},{"date":"2020-01-03","coal":353.0,"petcoke":579.0,"ng":171.0},{"date":"2020-01-10","coal":353.0,"petcoke":549.0,"ng":171.0},{"date":"2020-01-17","coal":353.0,"petcoke":502.0,"ng":171.0},{"date":"2020-01-24","coal":353.0,"petcoke":502.0,"ng":171.0},{"date":"2020-01-31","coal":353.0,"petcoke":502.0,"ng":171.0},{"date":"2020-02-07","coal":364.0,"petcoke":502.0,"ng":171.0},{"date":"2020-02-14","coal":364.0,"petcoke":502.0,"ng":171.0},{"date":"2020-02-21","coal":364.0,"petcoke":502.0,"ng":171.0},{"date":"2020-02-28","coal":364.0,"petcoke":441.0,"ng":171.0},{"date":"2020-03-06","coal":324.0,"petcoke":441.0,"ng":171.0},{"date":"2020-03-13","coal":308.0,"petcoke":386.0,"ng":151.0},{"date":"2020-03-20","coal":304.0,"petcoke":356.0,"ng":111.0},{"date":"2020-03-27","coal":313.0,"petcoke":289.0,"ng":123.0},{"date":"2020-04-03","coal":313.0,"petcoke":260.0,"ng":123.0},{"date":"2020-04-10","coal":318.0,"petcoke":208.0,"ng":103.0},{"date":"2020-04-17","coal":114.0,"petcoke":164.0,"ng":55.0},{"date":"2020-04-24","coal":92.0,"petcoke":115.0,"ng":26.0},{"date":"2020-05-01","coal":103.0,"petcoke":119.0,"ng":26.0},{"date":"2020-05-08","coal":146.0,"petcoke":169.0,"ng":57.0},{"date":"2020-05-15","coal":158.0,"petcoke":207.0,"ng":88.0},{"date":"2020-05-22","coal":174.0,"petcoke":250.0,"ng":108.0},{"date":"2020-05-29","coal":236.0,"petcoke":386.0,"ng":130.0},{"date":"2020-06-05","coal":275.0,"petcoke":436.0,"ng":171.0},{"date":"2020-06-12","coal":318.0,"petcoke":470.0,"ng":191.0},{"date":"2020-06-19","coal":330.0,"petcoke":470.0,"ng":231.0},{"date":"2020-06-26","coal":330.0,"petcoke":470.0,"ng":231.0},{"date":"2020-07-03","coal":335.0,"petcoke":470.0,"ng":231.0},{"date":"2020-07-10","coal":331.0,"petcoke":473.0,"ng":240.0},{"date":"2020-07-17","coal":339.0,"petcoke":473.0,"ng":291.0},{"date":"2020-07-24","coal":354.0,"petcoke":526.0,"ng":311.0},{"date":"2020-07-31","coal":362.0,"petcoke":538.0,"ng":366.0},{"date":"2020-08-07","coal":391.0,"petcoke":698.0,"ng":420.0},{"date":"2020-08-14","coal":553.0,"petcoke":855.0,"ng":640.0},{"date":"2020-08-21","coal":587.0,"petcoke":907.0,"ng":640.0},{"date":"2020-08-28","coal":587.0,"petcoke":907.0,"ng":596.0},{"date":"2020-09-04","coal":479.0,"petcoke":900.0,"ng":571.0},{"date":"2020-09-11","coal":510.0,"petcoke":810.0,"ng":571.0},{"date":"2020-09-18","coal":505.0,"petcoke":778.0,"ng":571.0},{"date":"2020-09-25","coal":510.0,"petcoke":733.0,"ng":551.0},{"date":"2020-10-02","coal":499.0,"petcoke":733.0,"ng":590.0},{"date":"2020-10-09","coal":483.0,"petcoke":702.0,"ng":590.0},{"date":"2020-10-16","coal":455.0,"petcoke":702.0,"ng":590.0},{"date":"2020-10-23","coal":479.0,"petcoke":682.0,"ng":590.0},{"date":"2020-10-30","coal":549.0,"petcoke":693.0,"ng":590.0},{"date":"2020-11-06","coal":557.0,"petcoke":738.0,"ng":590.0},{"date":"2020-11-13","coal":621.0,"petcoke":761.0,"ng":625.0},{"date":"2020-11-20","coal":697.0,"petcoke":756.0,"ng":665.0},{"date":"2020-11-27","coal":744.0,"petcoke":783.0,"ng":678.0},{"date":"2020-12-04","coal":698.0,"petcoke":828.0,"ng":700.0},{"date":"2020-12-11","coal":724.0,"petcoke":931.0,"ng":732.0},{"date":"2020-12-18","coal":935.0,"petcoke":1131.0,"ng":792.0},{"date":"2020-12-25","coal":899.0,"petcoke":1283.0,"ng":872.0},{"date":"2021-01-01","coal":884.0,"petcoke":1243.0,"ng":872.0},{"date":"2021-01-08","coal":843.0,"petcoke":1175.0,"ng":902.0},{"date":"2021-01-15","coal":779.0,"petcoke":981.0,"ng":902.0},{"date":"2021-01-22","coal":605.0,"petcoke":826.0,"ng":902.0},{"date":"2021-01-29","coal":622.0,"petcoke":694.0,"ng":902.0},{"date":"2021-02-05","coal":622.0,"petcoke":650.0,"ng":890.0},{"date":"2021-02-12","coal":626.0,"petcoke":650.0,"ng":890.0},{"date":"2021-02-19","coal":626.0,"petcoke":650.0,"ng":700.0},{"date":"2021-02-26","coal":681.0,"petcoke":709.0,"ng":738.0},{"date":"2021-03-05","coal":673.0,"petcoke":918.0,"ng":704.0},{"date":"2021-03-12","coal":720.0,"petcoke":923.0,"ng":744.0},{"date":"2021-03-19","coal":720.0,"petcoke":947.0,"ng":733.0},{"date":"2021-03-26","coal":701.0,"petcoke":920.0,"ng":689.0},{"date":"2021-04-02","coal":701.0,"petcoke":924.0,"ng":660.0},{"date":"2021-04-09","coal":748.0,"petcoke":992.0,"ng":680.0},{"date":"2021-04-16","coal":808.0,"petcoke":1064.0,"ng":680.0},{"date":"2021-04-23","coal":821.0,"petcoke":1120.0,"ng":720.0},{"date":"2021-04-30","coal":867.0,"petcoke":1128.0,"ng":720.0},{"date":"2021-05-07","coal":1090.0,"petcoke":1184.0,"ng":760.0},{"date":"2021-05-14","coal":1284.0,"petcoke":1289.0,"ng":960.0},{"date":"2021-05-21","coal":1244.0,"petcoke":1481.0,"ng":1160.0},{"date":"2021-05-28","coal":1204.0,"petcoke":1551.0,"ng":1160.0},{"date":"2021-06-04","coal":1197.0,"petcoke":1544.0,"ng":1160.0},{"date":"2021-06-11","coal":1216.0,"petcoke":1540.0,"ng":1224.0},{"date":"2021-06-18","coal":1285.0,"petcoke":1529.0,"ng":1224.0},{"date":"2021-06-25","coal":1261.0,"petcoke":1519.0,"ng":1224.0},{"date":"2021-07-02","coal":1295.0,"petcoke":1531.0,"ng":1221.0},{"date":"2021-07-09","coal":1335.0,"petcoke":1521.0,"ng":1221.0},{"date":"2021-07-16","coal":1479.0,"petcoke":1575.0,"ng":1281.0},{"date":"2021-07-23","coal":1475.0,"petcoke":1723.0,"ng":1330.0},{"date":"2021-07-30","coal":1445.0,"petcoke":1770.0,"ng":1387.0},{"date":"2021-08-06","coal":1434.0,"petcoke":1783.0,"ng":1456.0},{"date":"2021-08-13","coal":1411.0,"petcoke":1758.0,"ng":1474.0},{"date":"2021-08-20","coal":1411.0,"petcoke":1724.0,"ng":1474.0},{"date":"2021-08-27","coal":1411.0,"petcoke":1713.0,"ng":1474.0},{"date":"2021-09-03","coal":1377.0,"petcoke":1671.0,"ng":1440.0},{"date":"2021-09-10","coal":1377.0,"petcoke":1653.0,"ng":1440.0},{"date":"2021-09-17","coal":1361.0,"petcoke":1563.0,"ng":1380.0},{"date":"2021-09-24","coal":1305.0,"petcoke":1381.0,"ng":1324.0},{"date":"2021-10-01","coal":1164.0,"petcoke":1249.0,"ng":1147.0},{"date":"2021-10-08","coal":704.0,"petcoke":950.0,"ng":935.0},{"date":"2021-10-15","coal":699.0,"petcoke":906.0,"ng":935.0},{"date":"2021-10-22","coal":469.0,"petcoke":846.0,"ng":755.0},{"date":"2021-10-29","coal":611.0,"petcoke":827.0,"ng":595.0},{"date":"2021-11-05","coal":591.0,"petcoke":664.0,"ng":430.0},{"date":"2021-11-12","coal":443.0,"petcoke":428.0,"ng":163.0},{"date":"2021-11-19","coal":377.0,"petcoke":320.0,"ng":107.0},{"date":"2021-11-26","coal":366.0,"petcoke":346.0,"ng":76.0},{"date":"2021-12-03","coal":381.0,"petcoke":475.0,"ng":164.0},{"date":"2021-12-10","coal":405.0,"petcoke":636.0,"ng":291.0},{"date":"2021-12-17","coal":442.0,"petcoke":706.0,"ng":315.0},{"date":"2021-12-24","coal":438.0,"petcoke":699.0,"ng":236.0},{"date":"2021-12-31","coal":427.0,"petcoke":625.0,"ng":265.0},{"date":"2022-01-07","coal":341.0,"petcoke":506.0,"ng":268.0},{"date":"2022-01-14","coal":352.0,"petcoke":482.0,"ng":219.0},{"date":"2022-01-21","coal":476.0,"petcoke":508.0,"ng":237.0},{"date":"2022-01-28","coal":464.0,"petcoke":596.0,"ng":253.0},{"date":"2022-02-04","coal":464.0,"petcoke":596.0,"ng":253.0},{"date":"2022-02-11","coal":642.0,"petcoke":777.0,"ng":401.0},{"date":"2022-02-18","coal":573.0,"petcoke":881.0,"ng":553.0},{"date":"2022-02-25","coal":592.0,"petcoke":870.0,"ng":568.0},{"date":"2022-03-04","coal":489.0,"petcoke":855.0,"ng":546.0},{"date":"2022-03-11","coal":307.0,"petcoke":634.0,"ng":486.0},{"date":"2022-03-18","coal":363.0,"petcoke":518.0,"ng":336.0},{"date":"2022-03-25","coal":299.0,"petcoke":381.0,"ng":157.0},{"date":"2022-04-01","coal":201.0,"petcoke":290.0,"ng":86.0},{"date":"2022-04-08","coal":201.0,"petcoke":263.0,"ng":106.0},{"date":"2022-04-15","coal":201.0,"petcoke":325.0,"ng":111.0},{"date":"2022-04-22","coal":253.0,"petcoke":318.0,"ng":106.0},{"date":"2022-04-29","coal":172.0,"petcoke":260.0,"ng":44.0},{"date":"2022-05-06","coal":88.0,"petcoke":240.0,"ng":47.0},{"date":"2022-05-13","coal":66.0,"petcoke":188.0,"ng":33.0},{"date":"2022-05-20","coal":29.0,"petcoke":124.0,"ng":12.0},{"date":"2022-05-27","coal":-10.0,"petcoke":49.0,"ng":-20.0},{"date":"2022-06-03","coal":-75.0,"petcoke":41.0,"ng":-54.0},{"date":"2022-06-10","coal":-95.0,"petcoke":-19.0,"ng":-104.0},{"date":"2022-06-17","coal":-129.0,"petcoke":-29.0,"ng":-179.0},{"date":"2022-06-24","coal":-178.0,"petcoke":-69.0,"ng":-234.0},{"date":"2022-07-01","coal":-195.0,"petcoke":-49.0,"ng":-239.0},{"date":"2022-07-08","coal":-219.0,"petcoke":-49.0,"ng":-239.0},{"date":"2022-07-15","coal":-242.0,"petcoke":-79.0,"ng":-239.0},{"date":"2022-07-22","coal":-221.0,"petcoke":-69.0,"ng":-254.0},{"date":"2022-07-29","coal":-130.0,"petcoke":-109.0,"ng":-279.0},{"date":"2022-08-05","coal":-137.0,"petcoke":-99.0,"ng":-269.0},{"date":"2022-08-12","coal":-133.0,"petcoke":21.0,"ng":-179.0},{"date":"2022-08-19","coal":-159.0,"petcoke":101.0,"ng":-154.0},{"date":"2022-08-26","coal":-185.0,"petcoke":141.0,"ng":-169.0},{"date":"2022-09-02","coal":-222.0,"petcoke":71.0,"ng":-184.0},{"date":"2022-09-09","coal":-212.0,"petcoke":1.0,"ng":-224.0},{"date":"2022-09-16","coal":-152.0,"petcoke":-69.0,"ng":-219.0},{"date":"2022-09-23","coal":-180.0,"petcoke":-69.0,"ng":-219.0},{"date":"2022-09-30","coal":-184.0,"petcoke":21.0,"ng":-214.0},{"date":"2022-10-07","coal":-146.0,"petcoke":81.0,"ng":-199.0},{"date":"2022-10-14","coal":-150.0,"petcoke":91.0,"ng":-194.0},{"date":"2022-10-21","coal":-150.0,"petcoke":81.0,"ng":-194.0},{"date":"2022-10-28","coal":-158.0,"petcoke":101.0,"ng":-179.0},{"date":"2022-11-04","coal":-163.0,"petcoke":45.0,"ng":-184.0},{"date":"2022-11-11","coal":-169.8,"petcoke":20.8,"ng":-195.4},{"date":"2022-11-18","coal":-183.0,"petcoke":-61.0,"ng":-218.0},{"date":"2022-11-25","coal":-180.0,"petcoke":-65.0,"ng":-233.0},{"date":"2022-12-02","coal":-171.0,"petcoke":-65.0,"ng":-250.0},{"date":"2022-12-09","coal":-199.0,"petcoke":-59.0,"ng":-260.0},{"date":"2022-12-16","coal":-258.0,"petcoke":-55.0,"ng":-248.0},{"date":"2022-12-23","coal":-240.0,"petcoke":-46.0,"ng":-222.0},{"date":"2022-12-30","coal":-226.0,"petcoke":-44.0,"ng":-232.0},{"date":"2023-01-06","coal":-215.0,"petcoke":-24.0,"ng":-238.0},{"date":"2023-01-13","coal":-174.0,"petcoke":5.0,"ng":-213.0},{"date":"2023-01-20","coal":-166.0,"petcoke":21.0,"ng":-198.0},{"date":"2023-01-27","coal":null,"petcoke":null,"ng":null},{"date":"2023-02-03","coal":-129.0,"petcoke":61.0,"ng":-186.0},{"date":"2023-02-10","coal":-136.0,"petcoke":74.0,"ng":-170.0},{"date":"2023-02-17","coal":-104.0,"petcoke":72.0,"ng":-176.0},{"date":"2023-02-24","coal":-104.0,"petcoke":62.0,"ng":-174.0},{"date":"2023-03-03","coal":-146.0,"petcoke":61.0,"ng":-172.0},{"date":"2023-03-10","coal":-179.0,"petcoke":45.0,"ng":-170.0},{"date":"2023-03-17","coal":-158.0,"petcoke":59.0,"ng":-125.0},{"date":"2023-03-24","coal":-124.0,"petcoke":91.0,"ng":-98.0},{"date":"2023-03-31","coal":-89.0,"petcoke":154.0,"ng":-89.0},{"date":"2023-04-07","coal":-58.0,"petcoke":196.0,"ng":-73.0},{"date":"2023-04-14","coal":-1.0,"petcoke":248.0,"ng":-50.0},{"date":"2023-04-21","coal":100.0,"petcoke":351.0,"ng":56.0},{"date":"2023-04-28","coal":272.0,"petcoke":577.0,"ng":285.0},{"date":"2023-05-05","coal":378.0,"petcoke":685.0,"ng":355.0},{"date":"2023-05-12","coal":463.0,"petcoke":768.0,"ng":488.0},{"date":"2023-05-19","coal":499.0,"petcoke":824.0,"ng":585.0},{"date":"2023-05-26","coal":466.0,"petcoke":887.0,"ng":576.0},{"date":"2023-06-02","coal":412.0,"petcoke":805.0,"ng":511.0},{"date":"2023-06-09","coal":462.0,"petcoke":715.0,"ng":462.0},{"date":"2023-06-16","coal":402.0,"petcoke":674.0,"ng":455.0},{"date":"2023-06-23","coal":401.0,"petcoke":633.0,"ng":432.0},{"date":"2023-06-30","coal":399.0,"petcoke":592.0,"ng":425.0},{"date":"2023-07-07","coal":396.0,"petcoke":592.0,"ng":352.0},{"date":"2023-07-14","coal":396.0,"petcoke":554.0,"ng":352.0},{"date":"2023-07-21","coal":399.0,"petcoke":537.0,"ng":275.0},{"date":"2023-07-28","coal":402.0,"petcoke":601.0,"ng":289.0},{"date":"2023-08-04","coal":374.0,"petcoke":598.0,"ng":297.0},{"date":"2023-08-11","coal":370.0,"petcoke":590.0,"ng":285.0},{"date":"2023-08-18","coal":455.0,"petcoke":709.0,"ng":425.0},{"date":"2023-08-25","coal":436.0,"petcoke":688.0,"ng":401.0},{"date":"2023-09-01","coal":324.0,"petcoke":544.0,"ng":260.0},{"date":"2023-09-08","coal":254.0,"petcoke":526.0,"ng":251.0},{"date":"2023-09-15","coal":246.0,"petcoke":538.0,"ng":236.0},{"date":"2023-09-22","coal":225.0,"petcoke":541.0,"ng":233.0},{"date":"2023-09-29","coal":212.5,"petcoke":556.0,"ng":250.5},{"date":"2023-10-06","coal":200.0,"petcoke":571.0,"ng":268.0},{"date":"2023-10-13","coal":225.0,"petcoke":606.0,"ng":317.0},{"date":"2023-10-20","coal":280.0,"petcoke":660.0,"ng":346.0},{"date":"2023-10-27","coal":291.0,"petcoke":665.0,"ng":349.0},{"date":"2023-11-03","coal":384.0,"petcoke":682.0,"ng":400.0},{"date":"2023-11-10","coal":380.0,"petcoke":611.0,"ng":347.0},{"date":"2023-11-17","coal":383.0,"petcoke":682.0,"ng":400.0},{"date":"2023-11-24","coal":319.0,"petcoke":611.0,"ng":302.0},{"date":"2023-12-01","coal":281.0,"petcoke":547.0,"ng":240.0},{"date":"2023-12-08","coal":244.0,"petcoke":545.0,"ng":180.0},{"date":"2023-12-15","coal":237.0,"petcoke":541.0,"ng":197.0},{"date":"2023-12-22","coal":215.0,"petcoke":570.0,"ng":222.0},{"date":"2023-12-29","coal":209.0,"petcoke":567.0,"ng":229.0},{"date":"2024-01-05","coal":232.0,"petcoke":582.0,"ng":274.0},{"date":"2024-01-12","coal":296.0,"petcoke":635.0,"ng":357.0},{"date":"2024-01-19","coal":328.0,"petcoke":677.0,"ng":406.0},{"date":"2024-01-26","coal":342.0,"petcoke":675.0,"ng":414.0},{"date":"2024-02-02","coal":386.0,"petcoke":675.0,"ng":396.0},{"date":"2024-02-09","coal":389.0,"petcoke":671.0,"ng":396.0},{"date":"2024-02-16","coal":389.0,"petcoke":671.0,"ng":396.0},{"date":"2024-02-23","coal":399.0,"petcoke":691.0,"ng":422.0},{"date":"2024-03-01","coal":414.0,"petcoke":727.0,"ng":447.0},{"date":"2024-03-08","coal":399.0,"petcoke":732.0,"ng":437.0},{"date":"2024-03-15","coal":321.0,"petcoke":639.0,"ng":307.0},{"date":"2024-03-22","coal":305.0,"petcoke":564.0,"ng":235.0},{"date":"2024-03-29","coal":280.0,"petcoke":464.0,"ng":168.0},{"date":"2024-04-05","coal":212.0,"petcoke":412.0,"ng":127.0},{"date":"2024-04-12","coal":228.0,"petcoke":371.0,"ng":125.0},{"date":"2024-04-19","coal":243.0,"petcoke":388.0,"ng":149.0},{"date":"2024-04-26","coal":196.0,"petcoke":374.0,"ng":103.0},{"date":"2024-05-03","coal":178.0,"petcoke":338.0,"ng":53.0},{"date":"2024-05-10","coal":162.0,"petcoke":321.0,"ng":32.0},{"date":"2024-05-17","coal":169.0,"petcoke":321.0,"ng":25.0},{"date":"2024-05-24","coal":160.0,"petcoke":312.0,"ng":-13.0},{"date":"2024-05-31","coal":149.0,"petcoke":278.0,"ng":-60.0},{"date":"2024-06-07","coal":148.99,"petcoke":268.17,"ng":-68.26},{"date":"2024-06-14","coal":154.37,"petcoke":305.31,"ng":-61.11},{"date":"2024-06-21","coal":166.57,"petcoke":323.89,"ng":-47.54},{"date":"2024-06-28","coal":168.74,"petcoke":313.89,"ng":-56.11},{"date":"2024-07-05","coal":137.69,"petcoke":255.31,"ng":-72.54},{"date":"2024-07-12","coal":102.43,"petcoke":221.03,"ng":-111.83},{"date":"2024-07-19","coal":38.49,"petcoke":182.46,"ng":-165.4},{"date":"2024-07-26","coal":12.4,"petcoke":161.03,"ng":-199.69},{"date":"2024-08-02","coal":11.14,"petcoke":155.31,"ng":-214.69},{"date":"2024-08-09","coal":27.74,"petcoke":145.31,"ng":-214.69},{"date":"2024-08-16","coal":37.54,"petcoke":152.46,"ng":-209.69},{"date":"2024-08-23","coal":43.44,"petcoke":142.46,"ng":-211.11},{"date":"2024-08-30","coal":39.79,"petcoke":80.81,"ng":-247.0},{"date":"2024-09-06","coal":-4.56,"petcoke":54.81,"ng":-263.76},{"date":"2024-09-13","coal":-82.77,"petcoke":17.53,"ng":-301.76},{"date":"2024-09-20","coal":-94.6,"petcoke":-0.44,"ng":-333.29},{"date":"2024-09-27","coal":-135.15,"petcoke":-37.58,"ng":-400.44},{"date":"2024-10-11","coal":-96.06,"petcoke":-26.15,"ng":-381.15},{"date":"2024-10-19","coal":-95.31,"petcoke":25.28,"ng":-336.15},{"date":"2024-10-24","coal":-59.99,"petcoke":30.0,"ng":-338.29},{"date":"2024-10-31","coal":10.86,"petcoke":106.71,"ng":-281.86},{"date":"2024-11-07","coal":24.86,"petcoke":106.71,"ng":-166.86},{"date":"2024-11-14","coal":50.0,"petcoke":135.0,"ng":-107.58},{"date":"2024-11-21","coal":19.94,"petcoke":260.9,"ng":-93.29},{"date":"2024-11-28","coal":6.16,"petcoke":222.42,"ng":-110.44},{"date":"2024-12-05","coal":51.11,"petcoke":160.99,"ng":-127.58},{"date":"2024-12-12","coal":78.71,"petcoke":171.22,"ng":-105.92},{"date":"2024-12-19","coal":85.3,"petcoke":141.19,"ng":-92.31},{"date":"2024-12-26","coal":106.04,"petcoke":142.62,"ng":-99.46},{"date":"2025-01-02","coal":102.79,"petcoke":146.9,"ng":-110.17},{"date":"2025-01-09","coal":87.63,"petcoke":149.19,"ng":-119.46},{"date":"2025-01-16","coal":74.5,"petcoke":158.62,"ng":-133.03},{"date":"2025-01-23","coal":77.42,"petcoke":166.9,"ng":-155.88},{"date":"2025-02-06","coal":77.42,"petcoke":166.9,"ng":-155.88},{"date":"2025-06-12","coal":80.72,"petcoke":-128.47,"ng":-182.83},{"date":"2025-06-19","coal":83.7,"petcoke":-108.47,"ng":-195.11},{"date":"2025-07-03","coal":85.98,"petcoke":-84.76,"ng":-188.68},{"date":"2025-08-07","coal":111.05,"petcoke":130.57,"ng":-150.36},{"date":"2025-08-21","coal":101.55,"petcoke":35.52,"ng":-192.84},{"date":"2025-08-28","coal":109.46,"petcoke":25.66,"ng":-188.41},{"date":"2025-09-04","coal":107.54,"petcoke":null,"ng":-178.41},{"date":"2025-09-11","coal":100.4,"petcoke":29.94,"ng":-174.13},{"date":"2025-09-18","coal":94.03,"petcoke":41.37,"ng":-164.84},{"date":"2025-09-25","coal":95.07,"petcoke":61.37,"ng":-151.27},{"date":"2025-12-18","coal":-7.63,"petcoke":-0.07,"ng":-181.4},{"date":"2025-12-25","coal":-21.88,"petcoke":-7.21,"ng":-186.4},{"date":"2026-01-01","coal":-65.23,"petcoke":-24.36,"ng":-191.4},{"date":"2026-02-05","coal":-67.92,"petcoke":43.93,"ng":-167.97},{"date":"2026-02-26","coal":-30.79,"petcoke":43.93,"ng":-142.26},{"date":"2026-03-05","coal":-36.29,"petcoke":26.79,"ng":-105.12},{"date":"2026-03-12","coal":-39.38,"petcoke":-7.5,"ng":-106.69},{"date":"2026-03-19","coal":-22.24,"petcoke":-21.78,"ng":-87.12},{"date":"2026-03-26","coal":-22.95,"petcoke":-36.07,"ng":-83.55},{"date":"2026-04-02","coal":-36.72,"petcoke":-57.7,"ng":-83.75},{"date":"2026-04-09","coal":-21.5,"petcoke":-67.47,"ng":-89.95},{"date":"2026-04-16","coal":-25.41,"petcoke":-70.33,"ng":-96.37},{"date":"2026-04-23","coal":-33.36,"petcoke":-99.47,"ng":-114.95},{"date":"2026-04-30","coal":-28.12,"petcoke":-130.61,"ng":-132.8},{"date":"2026-05-07","coal":-30.13,"petcoke":-137.47,"ng":-134.95},{"date":"2026-05-14","coal":-14.88,"petcoke":-147.47,"ng":-132.8},{"date":"2026-05-21","coal":-8.96,"petcoke":-147.47,"ng":-132.8},{"date":"2026-06-18","coal":-53.32,"petcoke":-150.33,"ng":-154.23},{"date":"2026-06-25","coal":-53.0,"petcoke":-150.0,"ng":-154.0}],"monthly":{"10":{"2019":250.17,"2020":595.13,"2021":852.8,"2022":-84.67,"2023":398.17,"2024":-120.18},"11":{"2019":337.33,"2020":684.58,"2021":359.25,"2022":-132.2,"2023":458.42,"2024":28.98},"12":{"2019":390.0,"2020":877.08,"2021":433.67,"2022":-171.67,"2023":334.93,"2024":42.66,"2025":-67.43},"1":{"2020":350.27,"2021":875.47,"2022":391.83,"2023":-133.56,"2024":434.83,"2025":37.12,"2026":-93.66},"2":{"2020":340.58,"2021":702.67,"2022":597.5,"2023":-75.83,"2024":490.08,"2025":29.48,"2026":-53.51},"3":{"2020":273.08,"2021":782.67,"2022":447.58,"2023":-62.67,"2024":429.27,"2026":-45.16},"4":{"2020":157.58,"2021":842.2,"2022":195.8,"2023":158.58,"2024":244.0,"2026":-72.57},"5":{"2020":157.13,"2021":1197.25,"2022":70.5,"2023":581.17,"2024":161.67,"2026":-98.55},"6":{"2020":326.92,"2021":1326.92,"2022":-93.67,"2023":518.67,"2024":134.74,"2025":-75.08,"2026":-119.15},"7":{"2020":376.0,"2021":1439.27,"2022":-174.13,"2023":428.75,"2024":46.78,"2025":-62.49},"8":{"2020":648.42,"2021":1543.58,"2022":-101.75,"2023":469.0,"2024":-17.41,"2025":-1.98},"9":{"2020":624.08,"2021":1439.33,"2022":-137.0,"2023":346.47,"2024":-131.83,"2025":-12.63}}};
+
+// ===== UTILS =====
+function fmt(n, d) {
+  if (n === null || n === undefined || isNaN(n)) return '--';
+  d = d || 0;
+  return Number(n).toFixed(d);
+}
+function fmtSigned(n) {
+  if (n === null || n === undefined || isNaN(n)) return '--';
+  var v = Number(n);
+  return (v >= 0 ? '+' : '') + v.toFixed(0);
+}
+function valClass(n) {
+  if (n === null || n === undefined || isNaN(n)) return 'val-neutral';
+  return n >= 0 ? 'val-positive' : 'val-negative';
+}
+
+// ===== KPI CARDS =====
+var weekly = PROFIT_DATA.weekly;
+var latest = weekly[weekly.length - 1];
+var prev = weekly[weekly.length - 2];
+
+document.getElementById('kpi-coal').textContent = fmtSigned(latest.coal);
+document.getElementById('kpi-petcoke').textContent = fmtSigned(latest.petcoke);
+document.getElementById('kpi-ng').textContent = fmtSigned(latest.ng);
+
+function changeHTML(cur, prev) {
+  if (cur === null || prev === null) return '<span class="kpi-change">--</span>';
+  var diff = cur - prev;
+  var cls = diff >= 0 ? 'up' : 'down';
+  var arrow = diff >= 0 ? '\u25B2' : '\u25BC';
+  return '<span class="kpi-change ' + cls + '">' + arrow + ' ' + Math.abs(diff).toFixed(0) + '</span> 较上期';
+}
+document.getElementById('kpi-coal-change').innerHTML = changeHTML(latest.coal, prev.coal);
+document.getElementById('kpi-petcoke-change').innerHTML = changeHTML(latest.petcoke, prev.petcoke);
+document.getElementById('kpi-ng-change').innerHTML = changeHTML(latest.ng, prev.ng);
+
+// ===== MAIN PROFIT CHART =====
+var profitCtx = document.getElementById('profitChart').getContext('2d');
+var profitChart;
+var chartNow = new Date(latest.date);
+
+// Zero line plugin - draws a dashed reference line at y=0 to distinguish profit/loss
+var zeroLinePlugin = {
+  id: 'zeroLine',
+  afterDraw: function(chart) {
+    var ctx = chart.ctx;
+    var yAxis = chart.scales.y;
+    var zeroY = yAxis.getPixelForValue(0);
+    if (zeroY >= chart.chartArea.top && zeroY <= chart.chartArea.bottom) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(chart.chartArea.left, zeroY);
+      ctx.lineTo(chart.chartArea.right, zeroY);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#888';
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+};
+
+function filterData(range) {
+  if (range === 'all') return weekly;
+  var cutoff;
+  if (range === '5y') { cutoff = new Date(chartNow); cutoff.setFullYear(cutoff.getFullYear() - 5); }
+  if (range === '3y') { cutoff = new Date(chartNow); cutoff.setFullYear(cutoff.getFullYear() - 3); }
+  if (range === '1y') { cutoff = new Date(chartNow); cutoff.setFullYear(cutoff.getFullYear() - 1); }
+  if (range === '6m') { cutoff = new Date(chartNow); cutoff.setMonth(cutoff.getMonth() - 6); }
+  return weekly.filter(function(d) { return new Date(d.date) >= cutoff; });
+}
+
+function buildProfitChart(range) {
+  var data = filterData(range);
+  var labels = data.map(function(d) { return d.date; });
+
+  if (profitChart) profitChart.destroy();
+
+  profitChart = new Chart(profitCtx, {
+    type: 'line',
+    plugins: [zeroLinePlugin],
+    data: {
+      labels: labels,
+      datasets: [
+        { label: '煤炭工艺', data: data.map(function(d) { return d.coal; }),
+          borderColor: '#e07b30', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHitRadius: 8, fill: false },
+        { label: '石油焦工艺', data: data.map(function(d) { return d.petcoke; }),
+          borderColor: '#3b82f6', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHitRadius: 8, fill: false },
+        { label: '天然气工艺', data: data.map(function(d) { return d.ng; }),
+          borderColor: '#16a34a', borderWidth: 2, tension: 0.3, pointRadius: 0, pointHitRadius: 8, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: {
+        legend: {
+          labels: { color: '#666', usePointStyle: true, pointStyleWidth: 8, padding: 20, font: { size: 12 }, boxWidth: 8 }
+        },
+        tooltip: {
+          backgroundColor: '#fff', titleColor: '#333', bodyColor: '#555',
+          borderColor: '#e5e5e5', borderWidth: 1, padding: 14,
+          callbacks: {
+            title: function(items) { return items[0].label; },
+            label: function(ctx) { return ctx.dataset.label + ': ' + fmtSigned(ctx.parsed.y) + ' 元/吨'; }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#999', maxTicksLimit: 15, font: { size: 10 } },
+          grid: { color: '#f2f2f2' }
+        },
+        y: {
+          ticks: { color: '#999', font: { size: 10 }, callback: function(v) { return fmtSigned(v); } },
+          grid: { color: '#f2f2f2' }
+        }
+      }
+    }
+  });
+}
+
+buildProfitChart('all');
+
+// Time range tabs
+document.querySelectorAll('#time-tabs .tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('#time-tabs .tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    this.classList.add('active');
+    buildProfitChart(this.dataset.range);
+  });
+});
+
+// ===== MONTHLY COMPARISON CHART =====
+var monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+var months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+var years = [2021, 2022, 2023, 2024, 2025];
+var yearColors = ['#e07b30','#3b82f6','#16a34a','#8b5cf6','#ef4444'];
+
+var datasets = years.map(function(yr, i) {
+  var data = months.map(function(m, mi) {
+    var monthKey = String(mi + 1);
+    return PROFIT_DATA.monthly[monthKey] ? (PROFIT_DATA.monthly[monthKey][yr] || null) : null;
+  });
+  return {
+    label: yr + '年',
+    data: data,
+    borderColor: yearColors[i],
+    borderWidth: 2, tension: 0.3, pointRadius: 4, pointHitRadius: 8, fill: false
+  };
+});
+
+new Chart(monthlyCtx, {
+  type: 'line',
+  data: { labels: months, datasets: datasets },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { intersect: false, mode: 'index' },
+    plugins: {
+      legend: {
+        labels: { color: '#666', usePointStyle: true, pointStyleWidth: 8, padding: 20, font: { size: 12 }, boxWidth: 8 }
+      },
+      tooltip: {
+        backgroundColor: '#fff', titleColor: '#333', bodyColor: '#555',
+        borderColor: '#e5e5e5', borderWidth: 1, padding: 14,
+        callbacks: {
+          label: function(ctx) { return ctx.dataset.label + ': ' + fmtSigned(ctx.parsed.y) + ' 元/吨'; }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#999', font: { size: 11 } }, grid: { color: '#f2f2f2' } },
+      y: { ticks: { color: '#999', font: { size: 10 }, callback: function(v) { return fmtSigned(v); } }, grid: { color: '#f2f2f2' } }
+    }
+  }
+});
+
+// ===== LATEST DATA TABLE =====
+var tableBody = document.getElementById('latest-table');
+var tableData = weekly.filter(function(d) {
+  var dt = new Date(d.date);
+  return dt.getFullYear() === 2026 && dt.getMonth() >= 4 && dt.getMonth() <= 5;
+}).reverse();
+tableData.forEach(function(d) {
+  var diff = (d.coal !== null && d.petcoke !== null) ? (d.coal - d.petcoke) : null;
+  var tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td>' + d.date + '</td>' +
+    '<td class="' + valClass(d.coal) + '">' + fmtSigned(d.coal) + '</td>' +
+    '<td class="' + valClass(d.petcoke) + '">' + fmtSigned(d.petcoke) + '</td>' +
+    '<td class="' + valClass(d.ng) + '">' + fmtSigned(d.ng) + '</td>' +
+    '<td class="' + valClass(diff) + '">' + fmtSigned(diff) + '</td>';
+  tableBody.appendChild(tr);
+});
+
+// ===== COST STRUCTURE TABLE =====
+// 2026-06-25 更新：重碱/LNG 来源 Wind EDB（隆众资讯/SHPGX）；白云山/元明粉/碎玻璃/石灰石 Wind 无国内市场价，沿用行业估算
+var costItems = [
+  { name: '重碱', unit_consumption: '0.21 吨', unit_price: '1,086', amount: '228.1', source: '隆众资讯 沙河市场主流价 6/25' },
+  { name: '天然气', unit_consumption: '200 m\u00B3', unit_price: '4.13', amount: '826', source: 'SHPGX LNG出厂指数 6,192元/吨, ~1,500m\u00B3/吨折' },
+  { name: '白云山', unit_consumption: '0.18 吨', unit_price: '150', amount: '27.0', source: '行业估算, Wind仅有海关进出口均价' },
+  { name: '元明粉', unit_consumption: '0.0065 吨', unit_price: '650', amount: '4.2', source: '行业估算, Wind无现货价' },
+  { name: '碎玻璃', unit_consumption: '0.25 吨', unit_price: '900', amount: '225', source: '行业估算, Wind无报价' },
+  { name: '石灰石', unit_consumption: '0.042 吨', unit_price: '130', amount: '5.5', source: '行业估算, Wind无现货价' },
+  { name: '合计', unit_consumption: '', unit_price: '', amount: '1,316', source: '' }
+];
+
+var costBody = document.getElementById('cost-table');
+costItems.forEach(function(item) {
+  var tr = document.createElement('tr');
+  var isTotal = item.name === '合计';
+  if (isTotal) {
+    tr.style.fontWeight = '700';
+    tr.style.borderTop = '2px solid #e0e0e0';
+    tr.style.color = '#111';
+  }
+  var noteHtml = item.source ? ' <span style="font-size:11px;color:#aaa;font-weight:400">(' + item.source + ')</span>' : '';
+  tr.innerHTML =
+    '<td>' + item.name + noteHtml + '</td>' +
+    '<td>' + (item.unit_consumption || '') + '</td>' +
+    '<td>' + (item.unit_price || '') + '</td>' +
+    '<td style="text-align:right">' + (item.amount || '') + '</td>';
+  costBody.appendChild(tr);
+});
+</script>
+
+</body>
+</html>

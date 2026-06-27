@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玻璃产业分析数据看板 — 浅色专业版 · Wind数据</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg-primary: #f8f9fb;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f3f4f6;
+    --border: #e5e7eb;
+    --border-light: #d1d5db;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-tertiary: #9ca3af;
+    --accent: #0d9488;
+    --accent-dim: #0f766e;
+    --accent-soft: #ecfdf5;
+    --red: #ef4444;
+    --red-dim: #dc2626;
+    --red-soft: #fef2f2;
+    --yellow: #d97706;
+    --yellow-soft: #fffbeb;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --card-radius: 12px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 20px 0;
+  }
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sidebar-logo .icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), #14b8a6);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .sidebar-logo .name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .sidebar-nav { flex: 1; padding: 0 12px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--bg-primary); color: var(--text-primary); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+  .nav-item .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .nav-item.active .dot { background: var(--accent); }
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 12px; }
+  .nav-section { font-size: 10px; text-transform: uppercase; color: var(--text-tertiary); 
+    padding: 8px 12px 4px; font-weight: 600; letter-spacing: 0.8px; }
+
+  /* Main */
+  .main {
+    flex: 1; display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  
+  /* Top Bar */
+  .topbar {
+    height: 56px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+  .topbar-title {
+    font-size: 16px; font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .topbar-date {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px; color: var(--text-secondary);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .topbar-date .live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .topbar-badge {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff;
+  }
+
+  /* Content */
+  .content {
+    flex: 1; overflow: hidden; position: relative;
+  }
+  .page-content {
+    display: flex; flex-direction: column; gap: 16px;
+    overflow-y: auto; padding: 20px 24px;
+    position: absolute; inset: 0;
+  }
+  .page-iframe {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; border: none;
+  }
+
+  /* Data Source Badge */
+  .data-source-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0;
+  }
+  .wind-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #eff6ff; color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 10px; font-weight: 600;
+  }
+
+  /* KPI Cards Row */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { 
+    border-color: var(--border-light); 
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .kpi-label {
+    font-size: 11px; color: var(--text-tertiary);
+    font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .kpi-label .wind-tag {
+    font-size: 9px; background: #eff6ff; color: #2563eb;
+    padding: 1px 5px; border-radius: 3px; font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
+  }
+  .kpi-change {
+    font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .kpi-change.up { color: var(--accent); }
+  .kpi-change.down { color: var(--red); }
+  .kpi-sub {
+    font-size: 11px; color: var(--text-tertiary);
+  }
+
+  /* Chart Area */
+  .chart-section {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 18px;
+  }
+  .chart-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 14px;
+  }
+  .chart-title { font-size: 14px; font-weight: 600; }
+  .chart-tabs { display: flex; gap: 4px; }
+  .chart-tab {
+    padding: 4px 10px; border-radius: 5px;
+    font-size: 11px; color: var(--text-secondary);
+    cursor: pointer; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .chart-tab:hover { background: var(--bg-primary); }
+  .chart-tab.active { background: var(--accent-soft); color: var(--accent); }
+  
+  .price-chart {
+    width: 100%; height: 220px;
+    position: relative;
+  }
+  
+  /* Right Panel Cards */
+  .side-cards {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .mini-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 14px 16px;
+    flex: 1;
+  }
+  .mini-card .label {
+    font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px;
+  }
+  .mini-card .value {
+    font-size: 22px; font-weight: 700;
+  }
+  .mini-card .bar-container {
+    margin-top: 10px;
+    height: 6px; background: #f3f4f6;
+    border-radius: 3px; overflow: hidden;
+  }
+  .mini-card .bar {
+    height: 100%; border-radius: 3px;
+  }
+
+  /* Bottom Grid */
+  .bottom-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px 18px;
+  }
+  .info-card .card-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .info-card .card-title .indicator {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .info-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0; font-size: 12px;
+    border-bottom: 1px solid #f9fafb;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .key { color: var(--text-secondary); }
+  .info-row .val { font-weight: 500; }
+  .info-row .val.green { color: var(--accent); }
+  .info-row .val.red { color: var(--red); }
+  .info-row .val.yellow { color: var(--yellow); }
+
+  /* Table Card */
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px 18px;
+    overflow: hidden;
+  }
+  .table-card table {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  .table-card th {
+    text-align: left; color: var(--text-tertiary);
+    font-weight: 500; padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    background: #fafbfc;
+  }
+  .table-card td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f3f4f6;
+    color: var(--text-primary);
+  }
+  .table-card tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+    background: #f3f4f6; color: var(--text-secondary);
+  }
+  .tag.up { background: var(--accent-soft); color: var(--accent); }
+  .tag.down { background: var(--red-soft); color: var(--red); }
+
+  .profit-negative {
+    display: inline-flex; align-items: center; gap: 3px;
+    color: var(--red); font-weight: 500;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .kpi-mini-chart { margin-top: 8px; height: 40px; }
+  .kpi-mini-chart svg { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon">🔷</div>
+    <span class="name">GlassInsight</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="switchPage('overview',this)"><span class="dot"></span> 市场总览</div>
+    <div class="nav-divider"></div>
+    <div class="nav-section">核心分析</div>
+    <div class="nav-item" onclick="switchPage('profit',this)"><span class="dot" style="background:#0d9488"></span> 利润</div>
+    <div class="nav-item" onclick="switchPage('basis',this)"><span class="dot"></span> 基差</div>
+    <div class="nav-item" onclick="switchPage('supply',this)"><span class="dot" style="background:#0d9488"></span> 供需与库存</div>
+  </nav>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <span class="topbar-title">玻璃产业链 · 数据总览</span>
+    <div class="topbar-right">
+      <div class="topbar-date">
+        <span class="live"></span> 实时数据 · 2026-06-26 15:00
+      </div>
+      <div class="topbar-badge">张</div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="content">
+    
+    <!-- Page: 市场总览 -->
+    <div id="page-overview" class="page-content">
+    
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <span class="kpi-label">FG主力合约 <span class="wind-tag">Wind</span></span>
+        <span class="kpi-value" style="color:#0d9488">1,042</span>
+        <span class="kpi-change down">▼ 0.92%</span>
+        <span class="kpi-sub">郑商所 FG.CZC · 15:00收盘</span>
+        <div class="kpi-mini-chart">
+          <svg viewBox="0 0 200 40"><polyline fill="none" stroke="#ef4444" stroke-width="2" points="0,10 30,8 60,12 90,20 120,15 150,22 180,25 200,28"/></svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">旗滨集团 601636 <span class="wind-tag">Wind</span></span>
+        <span class="kpi-value">8.93</span>
+        <span class="kpi-change up">▲ 6.95%</span>
+        <span class="kpi-sub">市值 264.2亿 · 成交量 3.72亿手</span>
+        <div class="kpi-mini-chart">
+          <svg viewBox="0 0 200 40"><polyline fill="none" stroke="#0d9488" stroke-width="2" points="0,35 20,32 40,28 60,30 80,22 100,18 120,15 140,12 160,8 180,5 200,3"/></svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">南玻A 000012 <span class="wind-tag">Wind</span></span>
+        <span class="kpi-value">4.80</span>
+        <span class="kpi-change up">▲ 0.63%</span>
+        <span class="kpi-sub">市值 146.0亿 · 成交量 1.53亿手</span>
+        <div class="kpi-mini-chart">
+          <svg viewBox="0 0 200 40"><polyline fill="none" stroke="#2563eb" stroke-width="2" points="0,22 30,20 60,18 90,15 120,16 150,14 180,12 200,10"/></svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">凯盛新能 600876 <span class="wind-tag">Wind</span></span>
+        <span class="kpi-value">7.30</span>
+        <span class="kpi-change down">▼ 0.41%</span>
+        <span class="kpi-sub">市值 47.1亿 · 成交量 1035万手</span>
+        <div class="kpi-mini-chart">
+          <svg viewBox="0 0 200 40"><polyline fill="none" stroke="#ef4444" stroke-width="2" points="0,18 40,22 80,20 120,24 140,26 160,28 180,30 200,32"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart + Side Cards -->
+    <div class="chart-section">
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">旗滨集团 601636 · 近30日走势</span>
+          <div class="chart-tabs">
+            <span class="chart-tab">5日</span>
+            <span class="chart-tab active">30日</span>
+            <span class="chart-tab">60日</span>
+            <span class="chart-tab">季度</span>
+          </div>
+        </div>
+        <div class="price-chart">
+          <svg viewBox="0 0 760 220" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">
+            <!-- Grid lines -->
+            <line x1="40" y1="30" x2="740" y2="30" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="40" y1="70" x2="740" y2="70" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="40" y1="110" x2="740" y2="110" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="40" y1="150" x2="740" y2="150" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="40" y1="190" x2="740" y2="190" stroke="#f3f4f6" stroke-width="1"/>
+            <!-- Y labels -->
+            <text x="32" y="34" fill="#9ca3af" font-size="10" text-anchor="end">9.10</text>
+            <text x="32" y="74" fill="#9ca3af" font-size="10" text-anchor="end">8.50</text>
+            <text x="32" y="114" fill="#9ca3af" font-size="10" text-anchor="end">7.80</text>
+            <text x="32" y="154" fill="#9ca3af" font-size="10" text-anchor="end">7.10</text>
+            <text x="32" y="194" fill="#9ca3af" font-size="10" text-anchor="end">6.40</text>
+            <!-- Area fill -->
+            <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d9488" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+            </linearGradient></defs>
+            <!-- Real K-line data: 旗滨集团 5/6 - 6/26, scaled to 6.0-9.2 range -->
+            <polygon fill="url(#areaGrad)" points="40,190 40,136 62,116 84,178 106,148 128,102 150,104 172,142 194,110 216,114 238,146 260,100 282,104 304,62 326,58 348,72 370,78 392,126 414,100 436,168 458,182 480,134 502,152 524,60 546,40 568,48 590,8 604,32 626,20 648,40 670,28 692,14 714,8 740,8 740,190"/>
+            <!-- Price line -->
+            <polyline fill="none" stroke="#0d9488" stroke-width="2" stroke-linejoin="round" points="40,136 62,116 84,178 106,148 128,102 150,104 172,142 194,110 216,114 238,146 260,100 282,104 304,62 326,58 348,72 370,78 392,126 414,100 436,168 458,182 480,134 502,152 524,60 546,40 568,48 590,8 604,32 626,20 648,40 670,28 692,14 714,8 740,8"/>
+            <!-- Volume bars at bottom -->
+            <rect x="546" y="197" width="8" height="13" fill="#0d9488" opacity="0.3"/>
+            <rect x="568" y="195" width="8" height="15" fill="#0d9488" opacity="0.4"/>
+            <rect x="590" y="193" width="8" height="17" fill="#0d9488" opacity="0.5"/>
+            <rect x="626" y="192" width="8" height="18" fill="#0d9488" opacity="0.6"/>
+            <rect x="648" y="190" width="8" height="20" fill="#0d9488" opacity="0.7"/>
+            <rect x="670" y="192" width="8" height="18" fill="#0d9488" opacity="0.5"/>
+            <rect x="692" y="190" width="8" height="20" fill="#0d9488" opacity="0.6"/>
+            <rect x="714" y="188" width="8" height="22" fill="#0d9488" opacity="0.75"/>
+            <rect x="740" y="186" width="8" height="24" fill="#0d9488" opacity="0.85"/>
+          </svg>
+        </div>
+        <!-- Legend -->
+        <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--text-secondary)">
+          <span>📈 区间涨幅 +41.3% (6.32→8.93)</span>
+          <span>📊 今日换手率 12.59%</span>
+          <span style="color:var(--accent)">◆ 近5日连续放量</span>
+        </div>
+      </div>
+
+      <div class="side-cards">
+        <div class="mini-card">
+          <div class="label">浮法玻璃日熔量</div>
+          <div class="value" style="color:#d97706">14.5<span style="font-size:13px;font-weight:500"> 万吨/日</span></div>
+          <div class="bar-container"><div class="bar" style="width:72.5%;background:linear-gradient(90deg,#d97706,#f59e0b)"></div></div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px">产能利用率 72.67% · 环比持平</div>
+        </div>
+        <div class="mini-card">
+          <div class="label">玻璃库存（万重量箱）</div>
+          <div class="value" style="color:#ef4444">7,657</div>
+          <div class="bar-container"><div class="bar" style="width:76.5%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+          <div style="font-size:11px;color:var(--red);margin-top:4px">周环比 +0.14% · 同比 +9.89% · 累库中</div>
+        </div>
+        <div class="mini-card">
+          <div class="label">LOW-E玻璃开工率</div>
+          <div class="value" style="color:#2563eb">52.0<span style="font-size:13px;font-weight:500">%</span></div>
+          <div class="bar-container"><div class="bar" style="width:52%;background:linear-gradient(90deg,#3b82f6,#6366f1)"></div></div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:4px">环比持平 · 同比 -5.3%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Grid -->
+    <div class="bottom-grid">
+      <!-- 原料价格 & 生产利润 -->
+      <div class="table-card">
+        <div class="card-title" style="margin-bottom:12px">
+          <span class="indicator" style="background:#2563eb"></span> 原料价格 & 生产利润
+        </div>
+        <table>
+          <thead><tr><th>项目</th><th>数值</th><th>变动</th><th>趋势</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>重质纯碱</td>
+              <td>2,180 元/吨</td>
+              <td style="color:#ef4444">-3.5%</td>
+              <td><span class="tag down">下跌</span></td>
+            </tr>
+            <tr>
+              <td>石英砂</td>
+              <td>385 元/吨</td>
+              <td style="color:#6b7280">0.0%</td>
+              <td><span class="tag">持平</span></td>
+            </tr>
+            <tr>
+              <td>天然气</td>
+              <td>4.82 元/m³</td>
+              <td style="color:#0d9488">+1.2%</td>
+              <td><span class="tag up">上涨</span></td>
+            </tr>
+            <tr style="border-top:2px solid #f3f4f6">
+              <td style="font-weight:600">天然气制法利润</td>
+              <td class="profit-negative">-149.95</td>
+              <td class="profit-negative">▼ 亏损扩大</td>
+              <td><span class="tag down">亏损</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600">煤炭制法利润</td>
+              <td class="profit-negative">-25.93</td>
+              <td class="profit-negative">▼ 微亏</td>
+              <td><span class="tag down">亏损</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600">石油焦法利润</td>
+              <td class="profit-negative">-147.47</td>
+              <td class="profit-negative">▼ 持平</td>
+              <td><span class="tag down">亏损</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="font-size:10px;color:var(--text-tertiary);margin-top:8px;text-align:right">
+          数据来源：万得 Wind · 国信期货周报
+        </div>
+      </div>
+      
+      <!-- 下游需求 -->
+      <div class="info-card">
+        <div class="card-title">
+          <span class="indicator" style="background:#d97706"></span> 下游需求指标
+        </div>
+        <div class="info-row"><span class="key">房地产竣工面积</span><span class="val red">同比 -18.2%</span></div>
+        <div class="info-row"><span class="key">深加工订单天数</span><span class="val yellow">7.37天</span></div>
+        <div class="info-row"><span class="key">汽车玻璃需求</span><span class="val green">月产量 258.2万辆</span></div>
+        <div class="info-row"><span class="key">光伏玻璃产量</span><span class="val green">同比 +22.8%</span></div>
+        <div class="info-row"><span class="key">LOW-E开工率</span><span class="val" style="color:#2563eb">52.0% · 环比持平</span></div>
+        <div class="info-row"><span class="key">出口量（万吨）</span><span class="val green">同比 +8.1%</span></div>
+        <div class="info-row" style="border-bottom:none;margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb;">
+          <span class="key" style="font-size:11px">📰 最新周报观点</span>
+          <span style="font-size:10px;color:var(--text-secondary);text-align:right;max-width:180px;line-height:1.4">淡季供需双弱，梅雨抑制终端施工，多地库存攀升，短期偏弱震荡</span>
+        </div>
+      </div>
+      
+      <!-- 供需与库存 + 基差分析 -->
+      <div class="info-card">
+        <div class="card-title">
+          <span class="indicator" style="background:#6366f1"></span> 供需与库存 · 基差监测
+        </div>
+        <div class="info-row"><span class="key">浮法玻璃日熔量</span><span class="val" style="color:#d97706">14.5万吨/日</span></div>
+        <div class="info-row"><span class="key">周产量</span><span class="val">101.43万吨</span></div>
+        <div class="info-row"><span class="key">总库存（万重箱）</span><span class="val red">7,657.3</span></div>
+        <div class="info-row"><span class="key">库存天数</span><span class="val" style="color:#d97706">34.5天</span></div>
+        <div class="info-row" style="border-top:1px dashed #e5e7eb;margin-top:6px;padding-top:8px;">
+          <span class="key">FG主力 - 沙河现货</span><span class="val" style="color:#d97706">基差 ≈ +126</span>
+        </div>
+        <div class="info-row"><span class="key">天然气制成本</span><span class="val red">亏损 150元/吨</span></div>
+        <div class="info-row"><span class="key">成本支撑位</span><span class="val" style="color:#2563eb">≈ 960元/吨</span></div>
+        <div class="info-row" style="border-top:1px dashed #e5e7eb;margin-top:6px;padding-top:8px;">
+          <span class="key">市场情绪</span><span class="val" style="color:#2563eb">偏空 · 高库存压制</span>
+        </div>
+        <div class="info-row"><span class="key">波动率（20日）</span><span class="val yellow">18.4%</span></div>
+      </div>
+    </div>
+
+    </div><!-- /page-overview -->
+
+    <!-- Page: 利润 -->
+    <iframe id="page-profit" class="page-iframe" style="display:none"
+      src="玻璃利润仪表盘.html"></iframe>
+    
+    <!-- Page: 供需与库存 -->
+    <iframe id="page-supply" class="page-iframe" style="display:none"
+      src="glass_dashboard.html"></iframe>
+
+  </div>
+</main>
+
+<script>
+function switchPage(pageId, el) {
+  document.querySelectorAll('.page-content, .page-iframe').forEach(p => p.style.display = 'none');
+  var target = document.getElementById('page-' + pageId);
+  if (target) {
+    target.style.display = pageId === 'overview' ? 'flex' : 'block';
+  }
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+</script>
+
+</body>
+</html>
